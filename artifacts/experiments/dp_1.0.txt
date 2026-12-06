@@ -1,0 +1,67 @@
+
+==============================================================================
+  GOVERNED FEDERATION  |  charter v1.0  |  run 3d310ca1
+==============================================================================
+[stage 1] Charter pre-check (preventive)
+  charter is internally consistent
+
+[stage 2] Members and data (hospitals)
+Consortium: Lakeshore Readmission Consortium (5 hospitals)  (5 members, outcome readmitted_30d)
+  Lakeshore General            n=2600   rate 0.36
+  St. Brigid                   n=1400   rate 0.41
+  Riverbend                    n=900    rate 0.48
+  Pinecrest Rural              n=90     rate 0.29
+  Harbor Children's and Adults n=700    rate 0.39
+  neutral eval                 n=2000   rate 0.40   (400 rows from each member's population)
+
+[stage 3] Federated training: 15 rounds, E<=5, aggregation=mean, clip=2.0, secure_aggregation=True, dp_noise=1.0
+round | global acc |    AUC | Lakeshore  St. Brigid  Riverbend Pinecrest  Harbor Chi
+------------------------------------------------------------------------------------
+    1 |      0.607 |  0.637 |      0.610      0.632      0.603      0.613      0.578
+    2 |      0.598 |  0.665 |      0.613      0.613      0.605      0.585      0.573
+    3 |      0.664 |  0.705 |      0.657      0.688      0.670      0.662      0.642
+    4 |      0.602 |  0.644 |      0.588      0.600      0.575      0.613      0.635
+    5 |      0.660 |  0.711 |      0.662      0.670      0.627      0.693      0.647
+    6 |      0.626 |  0.668 |      0.650      0.655      0.590      0.623      0.613
+    7 |      0.558 |  0.559 |      0.570      0.575      0.552      0.542      0.552
+    8 |      0.625 |  0.645 |      0.640      0.657      0.608      0.605      0.615
+    9 |      0.594 |  0.637 |      0.580      0.627      0.562      0.600      0.600
+   10 |      0.658 |  0.724 |      0.640      0.660      0.647      0.682      0.662
+   11 |      0.629 |  0.682 |      0.655      0.598      0.640      0.677      0.578
+   12 |      0.604 |  0.597 |      0.598      0.608      0.603      0.627      0.585
+   13 |      0.577 |  0.679 |      0.557      0.640      0.585      0.527      0.573
+   14 |      0.655 |  0.712 |      0.650      0.670      0.627      0.645      0.682
+   15 |      0.631 |  0.644 |      0.650      0.645      0.593      0.620      0.650
+
+[stage 4] Federation gate
+==============================================================================
+  FEDERATION GATE   charter v1.0
+==============================================================================
+  check                                      value           threshold   result
+------------------------------------------------------------------------------
+  all_participants_are_members                none                none   pass
+  min_clients_every_round                        5                   3   pass
+  global_accuracy                           0.6315                0.68   FAIL  <--
+  min_member_accuracy[Riverbend]            0.5925                0.62   FAIL  <--
+  member_accuracy_gap                       0.0575                0.12   pass
+  privacy_control_present                secagg on   secagg or dp>=0.1   pass
+==============================================================================
+  DECISION: BLOCKED. The federated model may NOT be deployed.
+    - global_accuracy: The model must be useful overall.
+    - min_member_accuracy[Riverbend]: The model must work for every member's population, not just the largest.
+==============================================================================
+
+[stage 4b] Baselines per member (accuracy on the neutral evaluation set)
+  member                       local only     FedAvg  centralized     gain
+  Lakeshore General                 0.723      0.650        0.708   -0.073
+  St. Brigid                        0.738      0.645        0.720   -0.093
+  Riverbend                         0.693      0.593        0.695   -0.100
+  Pinecrest Rural                   0.662      0.620        0.735   -0.042
+  Harbor Children's and Adults      0.708      0.650        0.695   -0.057
+  overall                                      0.631        0.711
+
+[stage 5] Evidence
+  models/federated_model.json  (the predictive specialist's tool; gate BLOCKED)
+  artifacts/federation_audit_log.jsonl  (15 round entries appended)
+  artifacts/federated_model_card.md
+  artifacts/federation_gate_report.json

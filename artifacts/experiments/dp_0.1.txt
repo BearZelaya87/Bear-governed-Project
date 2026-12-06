@@ -1,0 +1,65 @@
+
+==============================================================================
+  GOVERNED FEDERATION  |  charter v1.0  |  run 455474a0
+==============================================================================
+[stage 1] Charter pre-check (preventive)
+  charter is internally consistent
+
+[stage 2] Members and data (hospitals)
+Consortium: Lakeshore Readmission Consortium (5 hospitals)  (5 members, outcome readmitted_30d)
+  Lakeshore General            n=2600   rate 0.36
+  St. Brigid                   n=1400   rate 0.41
+  Riverbend                    n=900    rate 0.48
+  Pinecrest Rural              n=90     rate 0.29
+  Harbor Children's and Adults n=700    rate 0.39
+  neutral eval                 n=2000   rate 0.40   (400 rows from each member's population)
+
+[stage 3] Federated training: 15 rounds, E<=5, aggregation=mean, clip=2.0, secure_aggregation=True, dp_noise=0.1
+round | global acc |    AUC | Lakeshore  St. Brigid  Riverbend Pinecrest  Harbor Chi
+------------------------------------------------------------------------------------
+    1 |      0.707 |  0.762 |      0.720      0.723      0.682      0.743      0.667
+    2 |      0.715 |  0.767 |      0.713      0.723      0.710      0.735      0.695
+    3 |      0.713 |  0.767 |      0.713      0.720      0.705      0.735      0.693
+    4 |      0.712 |  0.765 |      0.720      0.725      0.690      0.730      0.693
+    5 |      0.709 |  0.768 |      0.715      0.715      0.690      0.733      0.693
+    6 |      0.708 |  0.764 |      0.723      0.718      0.695      0.725      0.680
+    7 |      0.705 |  0.760 |      0.718      0.723      0.680      0.713      0.693
+    8 |      0.707 |  0.768 |      0.715      0.718      0.685      0.720      0.695
+    9 |      0.712 |  0.767 |      0.715      0.723      0.688      0.745      0.688
+   10 |      0.714 |  0.768 |      0.710      0.725      0.693      0.743      0.700
+   11 |      0.713 |  0.766 |      0.720      0.715      0.705      0.745      0.677
+   12 |      0.706 |  0.763 |      0.710      0.710      0.685      0.740      0.685
+   13 |      0.714 |  0.768 |      0.715      0.733      0.695      0.733      0.693
+   14 |      0.710 |  0.770 |      0.718      0.710      0.695      0.730      0.698
+   15 |      0.711 |  0.764 |      0.713      0.715      0.690      0.735      0.700
+
+[stage 4] Federation gate
+==============================================================================
+  FEDERATION GATE   charter v1.0
+==============================================================================
+  check                                      value           threshold   result
+------------------------------------------------------------------------------
+  all_participants_are_members                none                none   pass
+  min_clients_every_round                        5                   3   pass
+  global_accuracy                           0.7105                0.68   pass
+  min_member_accuracy[Riverbend]              0.69                0.62   pass
+  member_accuracy_gap                        0.045                0.12   pass
+  privacy_control_present                secagg on   secagg or dp>=0.1   pass
+==============================================================================
+  DECISION: PASS. The federated model may proceed to deployment review.
+==============================================================================
+
+[stage 4b] Baselines per member (accuracy on the neutral evaluation set)
+  member                       local only     FedAvg  centralized     gain
+  Lakeshore General                 0.723      0.713        0.708   -0.010
+  St. Brigid                        0.738      0.715        0.720   -0.023
+  Riverbend                         0.693      0.690        0.695   -0.003
+  Pinecrest Rural                   0.662      0.735        0.735   +0.073
+  Harbor Children's and Adults      0.708      0.700        0.695   -0.008
+  overall                                      0.711        0.711
+
+[stage 5] Evidence
+  models/federated_model.json  (the predictive specialist's tool; gate PASS)
+  artifacts/federation_audit_log.jsonl  (15 round entries appended)
+  artifacts/federated_model_card.md
+  artifacts/federation_gate_report.json

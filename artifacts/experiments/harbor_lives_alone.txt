@@ -1,0 +1,12 @@
+Part 1: lives_alone vs readmission, inside each hospital (its own data)
+  Lakeshore General              +0.107  raises risk
+  St. Brigid                     +0.114  raises risk
+  Riverbend                      +0.045  raises risk
+  Pinecrest Rural                +0.271  raises risk
+  Harbor Children's and Adults   -0.042  LOWERS risk
+
+Part 2: the federated model's weight on lives_alone is +0.207 (raises risk for everyone)
+Harbor's 400 neutral evaluation patients:
+  group              patients   actual  model says  flagged HIGH
+  lives alone             129     0.31        0.46          0.44
+  does not                271     0.44        0.32          0.19
