@@ -117,9 +117,9 @@ class ScriptedCoordinator:
             if name == "__prescribe__":
                 ranked = next((h["result"] for h in history if h["tool"] == "rank_records_by_risk" and h["status"] == "allowed"), None)
                 preds = [h["result"] for h in history if h["tool"] == "predict_record" and h["status"] == "allowed"]
-                targets = [r["record_id"] for r in (ranked or {}).get("records", []) if r["band"] == "HIGH"][:2] + [p["record_id"] for p in preds if p.get("band") == "HIGH"]
+                targets = [r["record_id"] for r in (ranked or {}).get("records", []) if r["band"] == "HIGH"][:3] + [p["record_id"] for p in preds if p.get("band") == "HIGH"]
                 extra = []
-                for rid in targets[:2]:
+                for rid in targets[:3]:
                     extra.append(("recommend_action", {"member": args["member"], "record_id": rid}))
                     extra.append(("__act__", {"member": args["member"], "record_id": rid}))
                 self.plan[self.i:self.i] = extra
