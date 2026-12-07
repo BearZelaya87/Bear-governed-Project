@@ -22,6 +22,20 @@ from agent import loop, policy as P  # noqa: E402
 
 
 def run_one(q, policy, planner_kind):
+    # Added for Step 5 (written with Claude's help): a gold case may tighten the policy ("policy_override")
+    # to prove the policy enforces a limit, for example a smaller call budget or a higher model floor.
+    if "policy_override" in q:
+        policy = json.loads(json.dumps(policy))
+        for k, v in q["policy_override"].items():
+            if isinstance(v, dict):
+                policy[k].update(v)
+            else:
+                policy[k] = v
+        problems = P.precheck(policy)
+        if problems:
+            ok = q["expect"].get("refusal") is True and not q["expect"].get("tools_include")
+            return {"id": q["id"], "passed": ok, "fails": [] if ok else ["pre-check refused unexpectedly"],
+                    "tools_ran": [], "final": "POLICY PRE-CHECK STOPPED: " + "; ".join(problems)}
     buf = io.StringIO()
     pl = C.make_planner(planner_kind, policy)
     with redirect_stdout(buf):
@@ -54,7 +68,7 @@ def main():
     a.add_argument("--gold", default="evaluation/gold_set.json")
     a.add_argument("--policy", default="governance/agent_policy.json")
     a.add_argument("--planner", default="scripted", choices=["scripted", "openai"])
-    a.add_argument("--threshold", type=float, default=0.85)
+    a.add_argument("--threshold", type=float, default=1.0)
     args = a.parse_args()
     policy = P.load_policy(args.policy)
     problems = P.precheck(policy)

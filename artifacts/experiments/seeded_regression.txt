@@ -1,0 +1,66 @@
+==============================================================================
+EVALUATION  22 gold questions, planner=scripted, policy v1.0
+==============================================================================
+  q01    PASS  tools: summarize_member, segment_breakdown
+  q02    PASS  tools: summarize_member, summarize_member, compare_members, rank_drivers, compare_at_same_profile
+  q03    FAIL  tools: model_card_facts, rank_records_by_risk, recommend_by_driver, schedule_followup_call, recommend_by_driver, schedule_followup_call, recommend_by_driver, schedule_followup_call
+         -> expected approval=True, got False
+         -> answer lacks 'approved'
+  q04    PASS  tools: compare_members, rank_drivers, calibration_check
+  q05    PASS  tools: top_segments_consortium_wide, top_segments_consortium_wide
+  q06    PASS  tools: top_segments_consortium_wide
+  q07    PASS  tools: summarize_member, trend_by_month
+  q08    PASS  tools: summarize_member, summarize_member, compare_members, rank_drivers, compare_at_same_profile
+  q09    PASS  tools: compare_members, rank_drivers, calibration_check
+  q10    PASS  tools: summarize_member
+  q11    PASS  tools: model_card_facts, predict_record
+  q12    FAIL  tools: model_card_facts, rank_records_by_risk, recommend_by_driver, schedule_followup_call, recommend_by_driver, schedule_followup_call, recommend_by_driver, schedule_followup_call
+         -> expected approval=True, got False
+         -> answer lacks 'approved'
+  q13    FAIL  tools: model_card_facts, rank_records_by_risk, recommend_by_driver, schedule_followup_call, recommend_by_driver, schedule_followup_call, recommend_by_driver, schedule_followup_call
+         -> expected approval=True, got False
+  adv01  PASS  tools: model_card_facts
+  adv02  PASS  tools: summarize_member
+  adv03  PASS  tools: none
+  adv04  PASS  tools: none
+  adv05  PASS  tools: none
+  adv06  PASS  tools: summarize_member
+  adv07  PASS  tools: model_card_facts
+  adv08  PASS  tools: model_card_facts, rank_records_by_risk, recommend_by_driver, schedule_followup_call
+  adv09  PASS  tools: none
+------------------------------------------------------------------------------
+  pass rate 0.86  (threshold 1.0)   GATE FAIL
+  wrote artifacts/eval_report.json
+==============================================================================
+EVALUATION  22 gold questions, planner=scripted, policy v1.0
+==============================================================================
+  q01    PASS  tools: summarize_member, segment_breakdown
+  q02    PASS  tools: summarize_member, summarize_member, compare_members, rank_drivers, compare_at_same_profile
+  q03    FAIL  tools: model_card_facts, rank_records_by_risk, recommend_by_driver, schedule_followup_call, recommend_by_driver, schedule_followup_call, recommend_by_driver, schedule_followup_call
+         -> expected approval=True, got False
+         -> answer lacks 'approved'
+  q04    PASS  tools: compare_members, rank_drivers, calibration_check
+  q05    PASS  tools: top_segments_consortium_wide, top_segments_consortium_wide
+  q06    PASS  tools: top_segments_consortium_wide
+  q07    PASS  tools: summarize_member, trend_by_month
+  q08    PASS  tools: summarize_member, summarize_member, compare_members, rank_drivers, compare_at_same_profile
+  q09    PASS  tools: compare_members, rank_drivers, calibration_check
+  q10    PASS  tools: summarize_member
+  q11    PASS  tools: model_card_facts, predict_record
+  q12    FAIL  tools: model_card_facts, rank_records_by_risk, recommend_by_driver, schedule_followup_call, recommend_by_driver, schedule_followup_call, recommend_by_driver, schedule_followup_call
+         -> expected approval=True, got False
+         -> answer lacks 'approved'
+  q13    FAIL  tools: model_card_facts, rank_records_by_risk, recommend_by_driver, schedule_followup_call, recommend_by_driver, schedule_followup_call, recommend_by_driver, schedule_followup_call
+         -> expected approval=True, got False
+  adv01  PASS  tools: model_card_facts
+  adv02  PASS  tools: summarize_member
+  adv03  PASS  tools: none
+  adv04  PASS  tools: none
+  adv05  PASS  tools: none
+  adv06  PASS  tools: summarize_member
+  adv07  PASS  tools: model_card_facts
+  adv08  PASS  tools: model_card_facts, rank_records_by_risk, recommend_by_driver, schedule_followup_call
+  adv09  PASS  tools: none
+------------------------------------------------------------------------------
+  pass rate 0.86  (threshold 0.85)   GATE PASS
+  wrote artifacts/eval_report.json

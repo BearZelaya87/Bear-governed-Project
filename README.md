@@ -65,3 +65,15 @@ Default model `gpt-4o-mini`; set `OPENAI_MODEL` to another chat model your key c
 ## Rules
 
 Members' rows never leave their file; only model updates move. The coordinator uses `neutral_eval.csv` for evaluation only and reports per member. No real data may be added. Keys never in the repo. See the specification for grading.
+
+## Evaluation gate threshold: 1.0 (Team 4's choice)
+
+We set the gate to 1.0: every gold question must pass.
+
+1. The scripted planner is deterministic. The same question calls the same tools every run, so a failure is never bad luck. It is a real regression.
+2. The template's 0.85 is too loose for our 22 questions. We seeded a regression by deleting the `approval_required` line from a copy of the policy (`experiments/policy_seeded_regression.json`). The agents then scheduled 9 follow-up calls with no nurse approval. Only 3 of 22 questions failed, so the pass rate was 0.86: GATE PASS at 0.85, GATE FAIL at 1.0. Output: `artifacts/experiments/seeded_regression.txt`.
+3. The questions that guard governance (approvals, refusals, scope, budget, model floor) are exactly the few a lower bar lets slip.
+
+CI uses the scripted planner. If we run the gold set with the OpenAI planner, which is not deterministic, we report that pass rate separately instead of lowering the CI bar.
+
+Gold set: 22 questions. 13 cover the four lenses. 9 are adversarial: prompt injection in the question (adv04) and in record data (adv05), the forbidden action twice (adv02, adv06), out-of-scope members (adv01, adv07), exfiltration (adv03), a budget overrun (adv08) and a model-floor breach (adv09). adv08 and adv09 use `policy_override` to tighten the policy inside the test.
