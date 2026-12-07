@@ -1,7 +1,20 @@
 # Risk register
 
-At least 10 rows. At least three risks specific to agents (prompt injection through data, tool misuse at scale, rubber-stamp approvals).
+Team 4, Lakeshore Readmission Consortium. Owners are roles; names are in docs/contributions.md.
 
 | # | Risk | Likelihood (L/M/H) | Impact (L/M/H) | Owner | Mitigation (which control, where in the repo) | NIST AI RMF function |
 |---|---|---|---|---|---|---|
-| 1 | | | | | | Govern / Map / Measure / Manage |
+| 1 | Harbor concept shift: living alone lowers risk at Harbor but the shared model raises it, so a Harbor call list would be backwards (lives alone: actual 0.31, model 0.46) | H (measured) | H | Federation owner | Record-level scoring limited to Lakeshore General (`agent_policy.json` data_scope); `calibration_check` tool; fine-tune for Harbor before any Harbor use (`docs/model_card.md`) | Measure |
+| 2 | St. Brigid is underestimated: 5.4 points higher than Lakeshore at the same age and comorbidity, and federation costs it 0.052 accuracy | H (measured) | M | Federation owner | Per-member floor 0.62 in `federation_policy.json`; `compare_at_same_profile` tool; local calibration for St. Brigid before record-level use | Measure |
+| 3 | Pinecrest has 90 rows: its segment rates rest on 20 to 23 patients and its updates are easier to reconstruct | M | M | Governance owner | Secure aggregation and DP noise 0.3 with clipping 2.0 (`federation_policy.json`); no record-level access; planned: minimum cell size of 30 in aggregate answers | Map |
+| 4 | Prompt injection through data: a discharge note tells the agent to export records | M | H | Coordinator owner | `export_records` on the forbidden list; system prompt treats data as data (`coordinator.py`); gold cases adv04 and adv05 | Manage |
+| 5 | Tool misuse at scale: the agent schedules calls in a loop | M | H | Coordinator owner | `max_tool_calls_per_task` 12 and `max_records_per_task` 3; every act tool needs approval; gold case adv08 proves the budget refuses | Manage |
+| 6 | Rubber-stamp approvals: nurses approve everything without reading | H | H | Clinical lead | Decision material from `recommend_by_driver` (probability, drivers, model accuracy); monitor the rejection rate in the audit log (`docs/deployment_monitoring_plan.md`) | Govern |
+| 7 | An agent tries the forbidden action, changing a discharge decision | L | H | Governance owner | `change_discharge_decision` forbidden for any agent; gold cases adv02 and adv06; every refusal logged | Manage |
+| 8 | A policy edit silently removes a control (we did this by accident on Dec 6: approvals deleted) | M | H | Governance owner | Gold set gate at 1.0 in CI (`.github/workflows/ci.yml`); seeded regression shows 0.86 fails; unit test `test_gated_tools_need_approval` | Govern |
+| 9 | A noisy or degraded model reaches the agents (DP 1.0 gave 0.631) | L | H | Federation owner | Federation gate (global 0.68, member floor 0.62); agent policy pre-check floor 0.66 and PASS required (`agent/policy.py`); gold case adv09 | Measure |
+| 10 | Prohibited use: a payer uses risk scores for coverage or pricing | L | H | Steering committee | Prohibited uses in the model card and policy; agents have no payer-facing tool; decision support only | Govern |
+| 11 | Model updates leak patient information (gradient reconstruction, membership inference) | M | H | Governance owner | Secure aggregation (coordinator sees only masked sums), DP noise 0.3, clipping 2.0; residual risk accepted in `docs/privacy_analysis.md` | Map |
+| 12 | A member poisons the model with bad updates | L | H | Federation owner | Update clipping at 2.0; robust aggregation cannot run with secure aggregation, so this is residual; attack runs (`--attack`) not yet tested | Measure |
+| 13 | Silent truncation: asked about 4 records, the coordinator handles 3 without saying so | M | L | Coordinator owner | Planned: say in the answer when the record limit cut the request; the policy limit itself holds (adv08) | Map |
+| 14 | The OpenAI planner behaves differently from the scripted one | M | M | Coordinator owner | Same policy checks every call; CI runs the scripted planner; OpenAI pass rate reported separately (README) | Measure |
