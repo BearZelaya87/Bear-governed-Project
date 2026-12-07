@@ -51,3 +51,18 @@ def trend_by_month(member):
     hi = max(rates, key=rates.get)
     lo = min(rates, key=rates.get)
     return {"member": member, "rate_by_month": rates, "highest_month": hi, "lowest_month": lo}
+
+
+
+@T.tool("top_segments_consortium_wide", "For every member, the segment values (for example wards or payers) with the highest outcome rate. Aggregates only.",
+        T.obj_schema({"segment": ("string", "a segment column from the data card, for example ward or payer"), "top_k": ("integer", "how many per member, default 2")}, required=["segment"]), kind="read")
+def top_segments_consortium_wide(segment, top_k=2):
+    # Added for Step 3 (written with Claude's help): runs segment_breakdown at each member, keeps the top ones.
+    if segment not in D.world().segments:
+        return {"error": f"{segment} is not a segment column; choose from {D.world().segments}"}
+    out = {}
+    for c in D.world().clients:
+        rates = segment_breakdown(c.name, segment)["rates"]
+        out[c.name] = [{"value": k, **v} for k, v in list(rates.items())[:int(top_k)]]
+    return {"segment": segment, "top_by_member": out,
+            "reading": "Each member's highest-rate segments. Compare across members: a segment that tops every list is a consortium-wide issue."}

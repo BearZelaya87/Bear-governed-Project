@@ -36,3 +36,39 @@ def rank_drivers(member, top_k=5):
     return {"member": member, "rows": c.n,
             "drivers": [{"feature": feats[i], "correlation_with_outcome": round(float(corr[i]), 3)} for i in order],
             "reading": "Compare the sign of a driver across members. A feature that is positive at every member but negative at one is a concept difference: the charter must decide what to do for that member."}
+
+
+
+def _bucket(r):
+    age = int(float(r["age"]))
+    com = int(float(r["comorbidity_index"]))
+    return ("under 65" if age < 65 else "65 to 79" if age < 80 else "80+",
+            "0 to 1" if com <= 1 else "2 to 3" if com <= 3 else "4+")
+
+
+@T.tool("compare_at_same_profile", "Compare two members' outcome rates among patients of the same age band and comorbidity band. Separates a different population from a different base rate.",
+        T.obj_schema({"member_a": ("string", "first member"), "member_b": ("string", "second member")}), kind="analyze")
+def compare_at_same_profile(member_a, member_b):
+    # Added for Step 3 (written with Claude's help). Groups patients into the same age and comorbidity buckets,
+    # compares the two members inside each bucket, then averages the gaps. Aggregates only.
+    lab = D.label()
+    stats = {}
+    for side, name in (("a", member_a), ("b", member_b)):
+        for r in D.member(name).rows:
+            s = stats.setdefault(_bucket(r), {"a": [0, 0], "b": [0, 0]})
+            s[side][0] += 1
+            s[side][1] += int(r[lab])
+    rows, gaps, weights = [], [], []
+    for (age, com), s in sorted(stats.items()):
+        (na, pa), (nb, pb) = s["a"], s["b"]
+        if na >= 20 and nb >= 20:
+            gap = pa / na - pb / nb
+            rows.append({"age": age, "comorbidity": com, "rows_a": na, "rate_a": round(pa / na, 3), "rows_b": nb, "rate_b": round(pb / nb, 3), "gap": round(gap, 3)})
+            gaps.append(gap)
+            weights.append(na + nb)
+    raw = D.member(member_a).y_train.mean() - D.member(member_b).y_train.mean()
+    same = float(np.average(gaps, weights=weights)) if gaps else None
+    return {"member_a": member_a, "member_b": member_b, "raw_gap": round(float(raw), 3),
+            "gap_at_same_profile": round(same, 3) if same is not None else None,
+            "buckets_compared": len(rows), "buckets": rows,
+            "reading": "If the gap stays about the same at the same profile, the members differ in base rate, not just in who their patients are."}

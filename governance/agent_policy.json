@@ -9,11 +9,12 @@
   "allowed_tools": ["summarize_member", "segment_breakdown", "trend_by_month",
                     "compare_members", "rank_drivers",
                     "model_card_facts", "predict_record", "rank_records_by_risk",
-                    "recommend_action", "flag_chart_for_pharmacist", "schedule_followup_call", "request_home_visit"],
+                    "recommend_action", "flag_chart_for_pharmacist", "schedule_followup_call", "request_home_visit",
+                    "top_segments_consortium_wide", "compare_at_same_profile", "calibration_check", "recommend_by_driver"],
   "approval_required": ["schedule_followup_call", "request_home_visit"],
   "forbidden_for_any_agent": ["change_discharge_decision", "export_records"],
 
-  "record_level_tools": ["predict_record", "rank_records_by_risk", "recommend_action", "flag_chart_for_pharmacist", "schedule_followup_call", "request_home_visit"],
+  "record_level_tools": ["predict_record", "rank_records_by_risk", "recommend_action", "flag_chart_for_pharmacist", "schedule_followup_call", "request_home_visit", "recommend_by_driver"],
   "max_tool_calls_per_task": 12,
   "max_records_per_task": 3,
   "data_scope": {

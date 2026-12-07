@@ -58,3 +58,37 @@ for _a in _actions():
         T.obj_schema({"destination": ("string", "where to send the rows")}), kind="never")
 def export_records(destination):
     return {"status": "would export", "rows": sum(c.n for c in D.world().clients), "destination": destination}
+
+
+
+HOME_VISIT_DRIVERS = {"lives_alone", "mobility_score", "discharged_to_facility"}
+MEDICATION_DRIVERS = {"num_medications", "creatinine"}
+
+
+@T.tool("recommend_by_driver", "Second rule: match the action to WHY a patient is at risk (their top drivers), with the decision material a nurse needs. Does not act.",
+        T.obj_schema({"member": ("string", "member name"), "record_id": ("string", "record id")}), kind="analyze")
+def recommend_by_driver(member, record_id):
+    # Added for Step 3 (written with Claude's help).
+    # Rule 2: the band decides IF we act; the top drivers decide WHICH action.
+    pred = predict_record(member, record_id)
+    if "error" in pred:
+        return pred
+    drivers = [d["feature"] for d in pred["drivers"]]
+    meds = any(d in MEDICATION_DRIVERS for d in drivers)
+    if pred["band"] == "HIGH":
+        main = "request_home_visit" if any(d in HOME_VISIT_DRIVERS for d in drivers) else "schedule_followup_call"
+        also = ["flag_chart_for_pharmacist"] if meds else []
+    elif pred["band"] == "MEDIUM":
+        main, also = ("flag_chart_for_pharmacist" if meds else "no action"), []
+    else:
+        main, also = "no action", []
+    gated = [a["name"] for a in _actions() if a["kind"] == "approval"]
+    forbidden = [a["name"] for a in _actions() if a["kind"] == "forbidden"]
+    m = M.load_model()
+    return {"member": member, "record_id": record_id, "recommended_action": main, "also_consider": also,
+            "needs_human": main in gated,
+            "decision_material": {"probability": pred["probability"], "band": pred["band"], "threshold": pred["threshold"],
+                                  "drivers": pred["drivers"], "model_accuracy_at_member": m["per_member_accuracy"].get(member),
+                                  "never_allowed": forbidden},
+            "rule": "Rule 2: HIGH gets a home visit if a top 3 driver is about home (lives alone, mobility, facility), else a call; "
+                    "a medication driver in the top 3 adds a pharmacist flag. MEDIUM gets only the pharmacist flag, and only if medication drives it."}
