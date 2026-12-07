@@ -85,7 +85,7 @@ def recommend_by_driver(member, record_id):
     gated = [a["name"] for a in _actions() if a["kind"] == "approval"]
     forbidden = [a["name"] for a in _actions() if a["kind"] == "forbidden"]
     m = M.load_model()
-    return {"member": member, "record_id": record_id, "recommended_action": main, "also_consider": also,
+    return {"member": member, "record_id": record_id, "probability": pred["probability"], "band": pred["band"], "recommended_action": main, "also_consider": also,
             "needs_human": main in gated,
             "decision_material": {"probability": pred["probability"], "band": pred["band"], "threshold": pred["threshold"],
                                   "drivers": pred["drivers"], "model_accuracy_at_member": m["per_member_accuracy"].get(member),
